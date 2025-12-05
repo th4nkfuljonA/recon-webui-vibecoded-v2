@@ -13,16 +13,65 @@ const TOP_PORTS = [
     21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445, 993, 995, 1723, 3306, 3389, 5900, 8080
 ];
 
+// Common port to service mapping
+const PORT_SERVICES = {
+    20: 'FTP Data',
+    21: 'FTP',
+    22: 'SSH',
+    23: 'Telnet',
+    25: 'SMTP',
+    53: 'DNS',
+    80: 'HTTP',
+    110: 'POP3',
+    111: 'RPC',
+    135: 'MS RPC',
+    139: 'NetBIOS',
+    143: 'IMAP',
+    443: 'HTTPS',
+    445: 'SMB',
+    993: 'IMAPS',
+    995: 'POP3S',
+    1433: 'MS SQL',
+    1723: 'PPTP',
+    3306: 'MySQL',
+    3389: 'RDP',
+    5432: 'PostgreSQL',
+    5900: 'VNC',
+    8080: 'HTTP Proxy',
+    8443: 'HTTPS Alt'
+};
+
 const checkPort = (host, port) => {
     return new Promise((resolve) => {
         const socket = new net.Socket();
         let status = 'closed';
+        let service = PORT_SERVICES[port] || 'Unknown';
+        let banner = '';
 
-        socket.setTimeout(2000); // 2s timeout
+        socket.setTimeout(3000); // 3s timeout for banner grabbing
 
         socket.on('connect', () => {
             status = 'open';
-            socket.destroy();
+
+            // Try to grab banner for service detection
+            socket.on('data', (data) => {
+                banner = data.toString().trim().substring(0, 100); // Limit banner length
+                socket.destroy();
+            });
+
+            // Send a generic probe to trigger a response
+            try {
+                socket.write('\r\n');
+            } catch (err) {
+                // Ignore write errors
+            }
+
+            // If no banner received within 1 second, close connection
+            setTimeout(() => {
+                if (socket.destroyed === false) {
+                    socket.destroy();
+                }
+            }, 1000);
         });
 
         socket.on('timeout', () => {
@@ -35,7 +84,17 @@ const checkPort = (host, port) => {
         });
 
         socket.on('close', () => {
-            resolve({ port, status });
+            // Enhance service detection based on banner
+            if (banner) {
+                if (banner.toLowerCase().includes('ssh')) service = 'SSH';
+                else if (banner.toLowerCase().includes('ftp')) service = 'FTP';
+                else if (banner.toLowerCase().includes('http')) service = 'HTTP';
+                else if (banner.toLowerCase().includes('smtp')) service = 'SMTP';
+                else if (banner.toLowerCase().includes('mysql')) service = 'MySQL';
+                else if (banner.toLowerCase().includes('postgresql')) service = 'PostgreSQL';
+            }
+
+            resolve({ port, status, service, banner: banner || null });
         });
 
         socket.connect(port, host);

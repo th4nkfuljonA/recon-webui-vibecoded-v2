@@ -18,12 +18,20 @@ function clearOutput() {
 }
 
 // Create port card
-function createPortCard(port) {
+function createPortCard(portInfo) {
     const card = document.createElement('div');
     card.className = 'port-card';
+
+    let bannerHtml = '';
+    if (portInfo.banner) {
+        bannerHtml = `<div class="port-banner" title="${portInfo.banner}">${portInfo.banner}</div>`;
+    }
+
     card.innerHTML = `
         <div>
-            <div class="port-number">PORT ${port}</div>
+            <div class="port-number">PORT ${portInfo.port}</div>
+            <div class="port-service">${portInfo.service || 'Unknown'}</div>
+            ${bannerHtml}
         </div>
         <div class="port-status">● OPEN</div>
     `;
@@ -52,7 +60,7 @@ async function performScan() {
     if (mode === 'all') {
         addLog('[SCAN] Full port scan initiated (1-65535). This may take several minutes...', 'warning');
     } else {
-        addLog('[SCAN] Scanning top 20 common ports...', 'info');
+        addLog('[SCAN] Scanning top 20 common ports with service detection...', 'info');
     }
 
     try {
@@ -84,7 +92,7 @@ async function performScan() {
             addLog('', 'system');
 
             data.openPorts.forEach(portInfo => {
-                output.appendChild(createPortCard(portInfo.port));
+                output.appendChild(createPortCard(portInfo));
             });
         }
 
