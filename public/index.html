@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Network Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-grid"></div>
+    <div class="scan-line"></div>
+
+    <main class="container">
+        <header>
+            <div class="logo">
+                <span class="icon">◉</span>
+                <h1>NET_SIGHT <span class="version">v1.0</span></h1>
+            </div>
+            <div class="status-indicator">
+                <span class="dot"></span> SYSTEM ONLINE
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="input-group">
+                <label for="target">TARGET_HOST</label>
+                <input type="text" id="target" value="127.0.0.1" placeholder="ENTER IP OR HOSTNAME">
+            </div>
+
+            <div class="input-group">
+                <label>SCAN_MODE</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="scanMode" value="common" checked>
+                        <span>Common Ports (Top 20)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="scanMode" value="all">
+                        <span>All Ports (1-65535)</span>
+                    </label>
+                </div>
+            </div>
+
+            <button id="scan-btn" class="cyber-btn">
+                <span class="btn-text">INITIATE SCAN</span>
+                <span class="btn-glitch"></span>
+            </button>
+        </section>
+
+        <section class="results-panel">
+            <div class="panel-header">
+                <h2>SCAN_RESULTS</h2>
+                <div class="loader hidden" id="loader">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+            <div id="output" class="terminal-output">
+                <div class="log-entry system">Waiting for command...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
